@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>한국 역사 퀴즈</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .quiz-container {
+            max-width: 600px;
+            width: 100%;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            text-align: center;
+            padding: 30px 20px;
+        }
+
+        .header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .progress-container {
+            background: rgba(255, 255, 255, 0.2);
+            height: 8px;
+            border-radius: 4px;
+            margin-top: 20px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: white;
+            border-radius: 4px;
+            transition: width 0.5s ease;
+            width: 0%;
+        }
+
+        .quiz-content {
+            padding: 40px;
+        }
+
+        .question-card {
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 0.5s forwards;
+        }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .question-number {
+            color: #666;
+            font-size: 1rem;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .question {
+            font-size: 1.4rem;
+            color: #333;
+            margin-bottom: 30px;
+            line-height: 1.6;
+            font-weight: 600;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .option {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.1rem;
+            font-weight: 500;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option:hover {
+            background: #e9ecef;
+            border-color: #4facfe;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .option.correct {
+            background: #d4edda;
+            border-color: #28a745;
+            color: #155724;
+            animation: correctAnswer 0.6s ease;
+        }
+
+        .option.incorrect {
+            background: #f8d7da;
+            border-color: #dc3545;
+            color: #721c24;
+            animation: incorrectAnswer 0.6s ease;
+        }
+
+        @keyframes correctAnswer {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        @keyframes incorrectAnswer {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .feedback-icon {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.5rem;
+            opacity: 0;
+            animation: popIn 0.3s 0.3s forwards;
+        }
+
+        @keyframes popIn {
+            0% { 
+                opacity: 0; 
+                transform: translateY(-50%) scale(0.5); 
+            }
+            100% { 
+                opacity: 1; 
+                transform: translateY(-50%) scale(1); 
+            }
+        }
+
+        .next-button {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 30px;
+            opacity: 0;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(79, 172, 254, 0.3);
+        }
+
+        .next-button.show {
+            opacity: 1;
+            animation: slideUp 0.5s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .next-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(79, 172, 254, 0.4);
+        }
+
+        .results {
+            text-align: center;
+            padding: 40px;
+            display: none;
+        }
+
+        .results.show {
+            display: block;
+            animation: fadeIn 0.8s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .score {
+            font-size: 3rem;
+            font-weight: 700;
+            color: #4facfe;
+            margin-bottom: 20px;
+        }
+
+        .score-text {
+            font-size: 1.3rem;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .restart-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .restart-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .disabled {
+            pointer-events: none;
+            opacity: 0.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="quiz-container">
+        <div class="header">
+            <h1>🏛️ 한국 역사 퀴즈</h1>
+            <div class="progress-container">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+        </div>
+
+        <div class="quiz-content" id="quizContent">
+            <div class="question-card" id="questionCard">
+                <div class="question-number" id="questionNumber">질문 1/10</div>
+                <div class="question" id="question"></div>
+                <div class="options" id="options"></div>
+                <button class="next-button" id="nextButton">다음 문제</button>
+            </div>
+        </div>
+
+        <div class="results" id="results">
+            <div class="score" id="finalScore"></div>
+            <div class="score-text" id="scoreText"></div>
+            <button class="restart-button" onclick="restartQuiz()">다시 시작</button>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "고구려를 건국한 인물은 누구입니까?",
+                options: ["동명왕", "온조왕", "박혁거세", "탈해왕"],
+                correct: 0
+            },
+            {
+                question: "신라를 통일한 왕은 누구입니까?",
+                options: ["선덕여왕", "진덕여왕", "문무왕", "신문왕"],
+                correct: 2
+            },
+            {
+                question: "조선왕조를 건국한 인물은 누구입니까?",
+                options: ["이성계", "정도전", "이방원", "최영"],
+                correct: 0
+            },
+            {
+                question: "한글을 창제한 왕은 누구입니까?",
+                options: ["태종", "세종대왕", "문종", "단종"],
+                correct: 1
+            },
+            {
+                question: "임진왜란이 일어난 년도는 언제입니까?",
+                options: ["1592년", "1597년", "1598년", "1590년"],
+                correct: 0
+            },
+            {
+                question: "이순신이 활약한 전쟁은 무엇입니까?",
+                options: ["정유재란", "임진왜란", "정한론", "모든 답"],
+                correct: 3
+            },
+            {
+                question: "대한민국 임시정부가 설립된 곳은 어디입니까?",
+                options: ["중국 상하이", "러시아 연해주", "미국 하와이", "일본 도쿄"],
+                correct: 0
+            },
+            {
+                question: "3.1운동이 일어난 년도는 언제입니까?",
+                options: ["1918년", "1919년", "1920년", "1921년"],
+                correct: 1
+            },
+            {
+                question: "고려시대에 몽골(원)의 침입을 몇 차례나 받았습니까?",
+                options: ["5차례", "6차례", "7차례", "8차례"],
+                correct: 2
+            },
+            {
+                question: "백제의 마지막 수도는 어디였습니까?",
+                options: ["한성", "웅진", "사비", "금성"],
+                correct: 2
+            }
+        ];
+
+        let currentQuiz = [];
+        let currentQuestion = 0;
+        let score = 0;
+        let answered = false;
+
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        function initQuiz() {
+            currentQuiz = shuffleArray(quizData);
+            currentQuestion = 0;
+            score = 0;
+            answered = false;
+            document.getElementById('results').classList.remove('show');
+            document.getElementById('quizContent').style.display = 'block';
+            updateProgressBar();
+            displayQuestion();
+        }
+
+        function updateProgressBar() {
+            const progress = ((currentQuestion + 1) / currentQuiz.length) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+
+        function displayQuestion() {
+            const questionData = currentQuiz[currentQuestion];
+            const questionCard = document.getElementById('questionCard');
+            
+            // 애니메이션을 위해 카드 숨기기
+            questionCard.style.opacity = '0';
+            questionCard.style.transform = 'translateY(20px)';
+            
+            setTimeout(() => {
+                document.getElementById('questionNumber').textContent = `질문 ${currentQuestion + 1}/${currentQuiz.length}`;
+                document.getElementById('question').textContent = questionData.question;
+                
+                const optionsContainer = document.getElementById('options');
+                optionsContainer.innerHTML = '';
+                
+                questionData.options.forEach((option, index) => {
+                    const optionDiv = document.createElement('div');
+                    optionDiv.className = 'option';
+                    optionDiv.textContent = option;
+                    optionDiv.onclick = () => selectOption(index);
+                    optionsContainer.appendChild(optionDiv);
+                });
+                
+                document.getElementById('nextButton').classList.remove('show');
+                answered = false;
+                
+                // 카드 다시 보이기
+                questionCard.style.opacity = '1';
+                questionCard.style.transform = 'translateY(0)';
+            }, 300);
+        }
+
+        function selectOption(selectedIndex) {
+            if (answered) return;
+            
+            answered = true;
+            const questionData = currentQuiz[currentQuestion];
+            const options = document.querySelectorAll('.option');
+            
+            // 모든 옵션 비활성화
+            options.forEach(option => option.classList.add('disabled'));
+            
+            options.forEach((option, index) => {
+                if (index === questionData.correct) {
+                    option.classList.add('correct');
+                    option.innerHTML += '<span class="feedback-icon">✓</span>';
+                } else if (index === selectedIndex) {
+                    option.classList.add('incorrect');
+                    option.innerHTML += '<span class="feedback-icon">✗</span>';
+                }
+            });
+            
+            if (selectedIndex === questionData.correct) {
+                score++;
+            }
+            
+            setTimeout(() => {
+                document.getElementById('nextButton').classList.add('show');
+            }, 800);
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            updateProgressBar();
+            
+            if (currentQuestion < currentQuiz.length) {
+                displayQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('quizContent').style.display = 'none';
+            
+            const percentage = Math.round((score / currentQuiz.length) * 100);
+            document.getElementById('finalScore').textContent = `${score}/${currentQuiz.length}`;
+            
+            let message = '';
+            if (percentage >= 90) {
+                message = '🏆 완벽합니다! 한국사 박사님이네요!';
+            } else if (percentage >= 70) {
+                message = '👏 훌륭해요! 한국사 실력이 대단하네요!';
+            } else if (percentage >= 50) {
+                message = '👍 괜찮아요! 조금 더 공부하면 완벽할 거예요!';
+            } else {
+                message = '📚 한국사 공부를 더 해보시는 것이 어떨까요?';
+            }
+            
+            document.getElementById('scoreText').textContent = message;
+            document.getElementById('results').classList.add('show');
+        }
+
+        function restartQuiz() {
+            initQuiz();
+        }
+
+        // 다음 버튼 이벤트 리스너
+        document.getElementById('nextButton').onclick = nextQuestion;
+
+        // 퀴즈 초기화
+        initQuiz();
+    </script>
+</body>
+</html>
